@@ -11,9 +11,23 @@ namespace Game.Library.Concrete
 {
     public class Oyun : IOyun
     {
+        #region Fields
+        private readonly Timer _timer = new Timer { Interval = 1000 };
+        private TimeSpan _passingTime;
+        #endregion
         public bool IsPlaying { get; private set; }
 
-        public TimeSpan PassingTime { get; }
+        public TimeSpan PassingTime => _passingTime;
+
+        public Oyun()
+        {
+            _timer.Tick += Timer_Tick;
+        }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            _passingTime = _passingTime.Add(TimeSpan.FromSeconds(1));
+        }
 
         public void MoveCollector(Direction direction)
         {
@@ -22,7 +36,8 @@ namespace Game.Library.Concrete
 
         public void Pause()
         {
-            throw new NotImplementedException();
+            IsPlaying = false;
+            _timer.Stop();
         }
 
         public void Start()
@@ -30,12 +45,14 @@ namespace Game.Library.Concrete
             if (IsPlaying) return;
             
             IsPlaying = true;
+             _timer.Start();
         }
 
         public void Stop()
         {
-            if (!IsPlaying) return;
-            IsPlaying= false;
+            IsPlaying = false;
+            _timer.Stop();
+            _passingTime = TimeSpan.Zero;
         }
     }
 }
